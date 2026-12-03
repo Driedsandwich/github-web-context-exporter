@@ -57,17 +57,20 @@ There are no host permissions.
 
 ## Verification baseline
 
-- automated test suite: 40 tests at the tested revision
-- exact commit `639031e038dd61c018f8a8f82556d78883e960cc` and tree
-  `6dccbd212674bee54f9405d79e49a21184848832` loaded with `Load unpacked` in an
-  isolated Chrome for Testing 151.0.7922.34 profile on macOS 26.5.2
+- automated test suite: 1302 tests at the tested revision
+- exact commit `9ec7ca881e9c35c7df955090fb915988460620eb` and tree
+  `917632b205baff30294d9c007231cf4543caed92` loaded with `Load unpacked` in an
+  isolated headless Chrome for Testing 151.0.7922.34 profile on macOS 27.2.1
 - completed public-safe receipt:
+  [2026-12-03 exact-revision manual-flow verification](10_manual_verification_result_2026-12-03.md)
+- earlier receipt:
   [2026-08-14 exact-revision manual-flow verification](09_manual_verification_result_2026-08-14.md)
 - public-safe Issue check covering title fence, canonical URL, visible body,
   visible comments, Copy feedback, and local save
 - public-safe Pull Request Conversation check covering title fence, canonical
   URL, visible body, visible comments, Copy feedback, and local save
 - unsupported repository-root check with no Markdown and disabled Copy/save
+- unsupported name-character check with no Markdown and disabled Copy/save
 - manifest-permission check for `activeTab`, `scripting`, and `clipboardWrite`,
   with no host permissions
 
