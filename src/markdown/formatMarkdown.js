@@ -1,3 +1,9 @@
+import {
+  isCanonicalGitHubPageUrl,
+  isGitHubOwnerName,
+  isGitHubRepoName
+} from "../shared/githubUrl.js";
+
 function cleanText(value) {
   return String(value ?? "").trim();
 }
@@ -67,9 +73,17 @@ export function formatVisibleContextMarkdown({
   exportedAt = new Date().toISOString(),
   exporter = "GitHub Web Context Exporter"
 }) {
-  const repository = page?.owner && page?.repo ? `${page.owner}/${page.repo}` : "Unavailable";
-  const number = page?.number ? `#${page.number}` : "Unavailable";
-  const sourceUrl = cleanText(metadata?.url) || "Unavailable";
+  const repository = isGitHubOwnerName(page?.owner) && isGitHubRepoName(page?.repo)
+    ? `${page.owner}/${page.repo}`
+    : "Unavailable";
+  const rawNumber = page?.number;
+  const numberIsDigits = (typeof rawNumber === "string" || typeof rawNumber === "number")
+    && /^[0-9]+$/.test(String(rawNumber));
+  const number = numberIsDigits ? `#${rawNumber}` : "Unavailable";
+  const kind = page?.kind;
+  const type = kind === "issue" || kind === "pull request" ? kind : "Unavailable";
+  const trimmedUrl = cleanText(metadata?.url);
+  const sourceUrl = isCanonicalGitHubPageUrl(trimmedUrl) ? trimmedUrl : "Unavailable";
 
   return [
     pageHeading(page),
@@ -77,7 +91,7 @@ export function formatVisibleContextMarkdown({
     "## Source",
     bulletValue("Repository", repository),
     bulletValue("Number", number),
-    bulletValue("Type", page?.kind),
+    bulletValue("Type", type),
     bulletValue("URL", sourceUrl),
     bulletValue("Exported at", exportedAt),
     bulletValue("Exporter", exporter),

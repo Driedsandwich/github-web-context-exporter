@@ -1,6 +1,6 @@
 # Manual Verification Guide
 
-Last updated: 2026-08-14
+Last updated: 2026-12-03
 
 This guide verifies the current local extension behavior. It is not a release or store-publishing checklist.
 
@@ -8,6 +8,8 @@ This guide verifies the current local extension behavior. It is not a release or
 
 - GitHub Issue page: `github.com/<owner>/<repo>/issues/<number>`
 - GitHub Pull Request conversation page: `github.com/<owner>/<repo>/pull/<number>`
+- `<owner>` and `<repo>` must use GitHub name characters; other paths are
+  unsupported (see `docs/01_requirements.md`).
 
 Unsupported in the current scope:
 

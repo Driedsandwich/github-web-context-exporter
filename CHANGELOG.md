@@ -20,6 +20,8 @@ All notable product changes will be recorded in this file.
   previews.
 - Added regression checks for hidden content, Markdown structure, background
   runtime absence, and external communication primitives.
+- Limited supported owner and repository names to GitHub name characters, and
+  wrote only validated values into the Markdown Source section.
 
 This entry describes the source preview. It is not a release, tag, package, or
 Chrome Web Store publication record.
