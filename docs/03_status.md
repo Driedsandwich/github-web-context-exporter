@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-08-14
+Last updated: 2026-12-03
 
 ## Current phase
 
@@ -9,7 +9,10 @@ Maintainer-controlled public OSS preview.
 ## Implemented
 
 - Chrome Manifest V3 popup
-- GitHub Issue and Pull Request Conversation URL classification
+- GitHub Issue and Pull Request Conversation URL classification limited to
+  GitHub owner and repository name characters
+- Source fields written only from validated repository, number, type, and URL
+  values
 - self-contained visible-page metadata injection
 - visible title, canonical source URL without query/fragment data, body
   preview, and visible comment snippets

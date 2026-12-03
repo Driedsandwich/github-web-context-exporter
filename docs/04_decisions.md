@@ -42,6 +42,15 @@ inside the injected function.
 Reason: `chrome.scripting.executeScript` serializes the supplied function
 without its module lexical scope.
 
+## Allowlisted source names
+
+Decision: accept a supported page only when the owner and repository path
+segments use GitHub name characters, apply the same rule inside the injected
+extractor, and write Source fields only from validated values.
+
+Reason: the Source section is not fenced like untrusted page content, so its
+values must not carry characters that real GitHub names never contain.
+
 ## Fail closed
 
 Decision: an injection exception or missing result produces no Markdown and

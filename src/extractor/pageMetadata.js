@@ -36,16 +36,23 @@ export function extractVisiblePageMetadata() {
     return typeof element.getClientRects === "function"
       && element.getClientRects().length > 0;
   };
+  const ownerPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
+  const repoPattern = /^[A-Za-z0-9._-]{1,100}$/;
   const classifyPageKind = (path) => {
-    if (/^\/[^/]+\/[^/]+\/issues\/\d+\/?$/.test(path)) {
-      return "issue";
+    const match = path.match(/^\/([^/]+)\/([^/]+)\/(issues|pull)\/\d+\/?$/);
+
+    if (!match) {
+      return null;
     }
 
-    if (/^\/[^/]+\/[^/]+\/pull\/\d+\/?$/.test(path)) {
-      return "pull request";
+    const [, owner, repo, kind] = match;
+    const validRepo = repoPattern.test(repo) && repo !== "." && repo !== "..";
+
+    if (!ownerPattern.test(owner) || !validRepo) {
+      return null;
     }
 
-    return null;
+    return kind === "pull" ? "pull request" : "issue";
   };
 
   const title = document.title?.trim() || "";

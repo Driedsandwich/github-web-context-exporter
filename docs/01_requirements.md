@@ -9,6 +9,11 @@ https://github.com/<owner>/<repo>/pull/<number>
 
 Pull Request support is limited to the Conversation page.
 
+`<owner>` must use only ASCII letters, digits, `-`, and `_`, and start with a
+letter or digit. `<repo>` must use only ASCII letters, digits, `.`, `-`, and
+`_`, and must not be `.` or `..`. Both are at most 100 characters. Paths with
+other characters are treated as unsupported pages.
+
 ## Unsupported pages
 
 - Pull Request Files changed pages
@@ -26,6 +31,9 @@ Pull Request support is limited to the Conversation page.
 - canonical source URL without query parameters or fragments
 - export timestamp
 - exporter name
+
+Repository, number, type, and URL are written only when they match the
+supported page shape; otherwise the field shows `Unavailable`.
 
 ## Visible-page preview fields
 
