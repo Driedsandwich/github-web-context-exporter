@@ -14,7 +14,7 @@ Maintainer-controlled public OSS preview.
 - Source fields written only from validated repository, number, type, and URL
   values
 - self-contained visible-page metadata injection
-- visible title, canonical source URL without query/fragment data, body
+- page title, canonical source URL without query/fragment data, body
   preview, and visible comment snippets
 - rendered-visibility checks that reject hidden, inert, transparent, or
   non-rendered body/comment elements
