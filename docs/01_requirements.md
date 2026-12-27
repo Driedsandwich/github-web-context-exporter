@@ -38,8 +38,9 @@ supported page shape; otherwise the field shows `Unavailable`.
 ## Visible-page preview fields
 
 - page title inside a Markdown-inert untrusted-content fence
-- visible body preview or an explicit unavailable fallback
-- visible comment snippets or an explicit unavailable fallback
+- visible body preview from the first visible, nonempty match in selector
+  priority order, or an explicit unavailable fallback
+- visible comment snippets in document order or an explicit unavailable fallback
 - body and comment previews structurally marked as untrusted page content and kept Markdown-inert inside dynamically sized fenced code blocks
 
 The preview does not claim complete state, label, body, comment, review,
@@ -64,7 +65,8 @@ diff, check, or files-changed coverage.
 ## Failure behavior
 
 - Unsupported pages produce no Markdown and keep Copy and Download disabled.
-- Metadata injection exceptions or missing results show an explicit extraction failure.
+- Metadata injection exceptions, missing results, and a source URL that does
+  not match the classified page show an explicit extraction failure.
 - Injection failures produce no Markdown and keep Copy and Download disabled.
 - Missing selector content is an explicit fallback, not an injection failure.
 

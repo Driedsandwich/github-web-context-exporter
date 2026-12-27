@@ -22,6 +22,10 @@ All notable product changes will be recorded in this file.
   runtime absence, and external communication primitives.
 - Limited supported owner and repository names to GitHub name characters, and
   wrote only validated values into the Markdown Source section.
+- Stop export when the source URL changes between tab classification and
+  metadata extraction.
+- Skip hidden or empty body matches, use document order for visible comment
+  snippets, and omit a UTF-16 surrogate pair when it crosses a preview limit.
 
 This entry describes the source preview. It is not a release, tag, package, or
 Chrome Web Store publication record.

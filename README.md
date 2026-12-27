@@ -16,12 +16,18 @@ a complete GitHub conversation exporter.
 
 - recognizes GitHub Issue pages
 - recognizes GitHub Pull Request conversation pages
-- extracts the page title, canonical source URL without query/fragment data, a body preview (up to the first 280 characters), and snippets of up to 5 visible comments (up to the first 320 characters each); line breaks and repeated spaces are collapsed first, and lengths are counted in UTF-16 code units, so most emoji count as two or more
+- extracts the page title, canonical source URL without query/fragment data, a
+  body preview (up to 280 UTF-16 code units), and up to 5 visible comment
+  snippets (up to 320 UTF-16 code units each) in document order. Line breaks
+  and repeated spaces are collapsed first. Most emoji use two or more code
+  units. A UTF-16 surrogate pair that straddles a limit is omitted
+- skips hidden or empty body matches when looking for the visible body
 - creates a Markdown preview with the title, explicit limitations, and a review-before-sharing warning
 - keeps the title inside a Markdown-inert fenced block and body/comment previews inside fenced code blocks nested in an explicit untrusted-content blockquote boundary
 - copies the Markdown to the clipboard
 - saves the Markdown as a local `.md` file
-- fails closed when metadata injection fails
+- fails closed when metadata injection fails or the extracted source URL does
+  not match the page identified when the popup opened
 - rejects unsupported GitHub page shapes without generating misleading Markdown
 
 The export is deliberately incomplete. Hidden, collapsed, paginated,

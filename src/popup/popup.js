@@ -195,7 +195,9 @@ async function init() {
     try {
       const metadata = await getPageMetadata(tab.id);
 
-      if (!metadata) {
+      const expectedUrl = `https://github.com${new URL(tab.url).pathname.replace(/\/$/, "")}`;
+
+      if (metadata?.url !== expectedUrl) {
         renderExtractionFailure(page);
         return;
       }

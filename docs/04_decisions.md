@@ -54,7 +54,8 @@ values must not carry characters that real GitHub names never contain.
 ## Fail closed
 
 Decision: an injection exception or missing result produces no Markdown and
-keeps Copy and Download disabled.
+keeps Copy and Download disabled. The extracted source URL must also match
+the classified tab's canonical URL before the popup enables export.
 
 Reason: recognizing a supported URL does not prove extraction succeeded.
 Selector-level content absence remains a separate explicit fallback.
