@@ -192,14 +192,14 @@ function createDocument(pathname) {
         return element("Synthetic heading");
       }
 
-      if (selector === ".js-issue-body") {
-        return bodyElement;
-      }
-
       return null;
     },
     querySelectorAll(selector) {
-      return selector === ".js-comment-body" ? [bodyElement, commentElement] : [];
+      if (selector === ".js-issue-body") {
+        return [bodyElement];
+      }
+
+      return selector.split(", ").includes(".js-comment-body") ? [bodyElement, commentElement] : [];
     }
   };
 }

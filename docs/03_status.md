@@ -18,8 +18,8 @@ Maintainer-controlled public OSS preview.
   preview, and visible comment snippets
 - rendered-visibility checks that reject hidden, inert, transparent, or
   non-rendered body/comment elements
-- explicit body selectors that do not promote the first comment into a
-  missing body preview
+- explicit body selectors that skip hidden or empty matches and keep
+  body content out of the comment snippets
 - fail-closed injection-error behavior
 - Markdown preview with limitation and review-before-sharing sections
 - title provenance inside a Markdown-inert untrusted fence and blockquoted

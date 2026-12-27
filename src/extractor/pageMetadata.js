@@ -2,7 +2,12 @@ export function extractVisiblePageMetadata() {
   // chrome.scripting.executeScript serializes only this function. Keep every
   // dependency inside the function so it also works in the injected world.
   const normalizeText = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
-  const uniqueElements = (elements) => [...new Set(elements.filter(Boolean))];
+  const truncatePreview = (text, limit) => {
+    const boundary = text.charCodeAt(limit - 1);
+    const splitsSurrogatePair = boundary >= 0xD800 && boundary <= 0xDBFF
+      && text.charCodeAt(limit) >= 0xDC00 && text.charCodeAt(limit) <= 0xDFFF;
+    return text.slice(0, splitsSurrogatePair ? limit - 1 : limit);
+  };
   const isVisiblyRendered = (element) => {
     if (!element || element.hidden || element.closest?.("[hidden], [inert]")) {
       return false;
@@ -36,6 +41,9 @@ export function extractVisiblePageMetadata() {
     return typeof element.getClientRects === "function"
       && element.getClientRects().length > 0;
   };
+  const readVisibleText = (element) => (
+    isVisiblyRendered(element) ? normalizeText(element.innerText) : ""
+  );
   const ownerPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
   const repoPattern = /^[A-Za-z0-9._-]{1,100}$/;
   const classifyPageKind = (path) => {
@@ -65,7 +73,7 @@ export function extractVisiblePageMetadata() {
 
   let visibleContentPreview = "";
   let visibleContentStatus = "not_applicable";
-  let visibleComments = [];
+  const visibleComments = [];
   let visibleCommentsStatus = "not_applicable";
 
   if (pageKind) {
@@ -75,42 +83,70 @@ export function extractVisiblePageMetadata() {
       ".js-issue-body"
     ];
 
-    let bodyElement = null;
+    const bodyElements = new Set(bodySelectors.flatMap((selector) => [
+      ...document.querySelectorAll(selector)
+    ]));
+    const visibleBodyAncestors = new Set();
 
-    for (const selector of bodySelectors) {
-      bodyElement = document.querySelector(selector);
-      const normalized = isVisiblyRendered(bodyElement)
-        ? normalizeText(bodyElement.innerText)
-        : "";
+    for (const bodyElement of bodyElements) {
+      const text = readVisibleText(bodyElement);
 
-      if (normalized) {
-        visibleContentPreview = normalized.slice(0, 280);
-        visibleContentStatus = "available";
-        break;
+      if (!text) {
+        continue;
+      }
+
+      if (!visibleContentPreview) {
+        visibleContentPreview = truncatePreview(text, 280);
+      }
+
+      // An empty or hidden body placeholder should not hide a visible comment.
+      for (
+        let ancestor = bodyElement.parentElement;
+        ancestor && !visibleBodyAncestors.has(ancestor);
+        ancestor = ancestor.parentElement
+      ) {
+        visibleBodyAncestors.add(ancestor);
       }
     }
 
-    if (!visibleContentPreview) {
-      visibleContentStatus = "unavailable";
+    visibleContentStatus = visibleContentPreview ? "available" : "unavailable";
+
+    const isWithinBody = (element) => {
+      for (let current = element; current; current = current.parentElement) {
+        if (bodyElements.has(current)) {
+          return true;
+        }
+      }
+
+      return false;
+    };
+    const commentSelectors = [
+      ".js-comment-body",
+      ".comment-body",
+      '.react-issue-comment [data-testid="markdown-body"]'
+    ];
+    const capturedCommentElements = [];
+
+    for (const element of document.querySelectorAll(commentSelectors.join(", "))) {
+      if (
+        visibleBodyAncestors.has(element)
+        || isWithinBody(element)
+        || capturedCommentElements.some((captured) => captured.contains?.(element))
+      ) {
+        continue;
+      }
+
+      const text = readVisibleText(element);
+
+      if (text) {
+        capturedCommentElements.push(element);
+        visibleComments.push(truncatePreview(text, 320));
+
+        if (visibleComments.length === 5) {
+          break;
+        }
+      }
     }
-
-    const candidateCommentElements = uniqueElements([
-      ...document.querySelectorAll(".js-comment-body"),
-      ...document.querySelectorAll(".comment-body"),
-      ...document.querySelectorAll('.react-issue-comment [data-testid="markdown-body"]')
-    ]);
-
-    visibleComments = candidateCommentElements
-      .filter((element) => (
-        element !== bodyElement
-        && !element.contains?.(bodyElement)
-        && !bodyElement?.contains?.(element)
-      ))
-      .filter(isVisiblyRendered)
-      .map((element) => normalizeText(element.innerText))
-      .filter(Boolean)
-      .slice(0, 5)
-      .map((text) => text.slice(0, 320));
 
     visibleCommentsStatus = visibleComments.length > 0 ? "available" : "unavailable";
   }

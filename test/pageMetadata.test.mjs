@@ -31,18 +31,18 @@ function createDocument({ kind, title, heading, url, body, comments = [], legacy
         return element(heading);
       }
 
-      if (selector === ".js-issue-body") {
-        return bodyElement;
-      }
-
       return null;
     },
     querySelectorAll(selector) {
-      if (selector === ".js-comment-body") {
-        return legacyComments ? [bodyElement, ...commentElements] : [];
+      if (selector === ".js-issue-body") {
+        return [bodyElement];
       }
 
-      if (selector === '.react-issue-comment [data-testid="markdown-body"]') {
+      if (legacyComments && selector.split(", ").includes(".js-comment-body")) {
+        return [bodyElement, ...commentElements];
+      }
+
+      if (selector.split(", ").includes('.react-issue-comment [data-testid="markdown-body"]')) {
         return commentElements;
       }
 
@@ -105,13 +105,14 @@ test("uses the explicit Pull Request body container without promoting comments",
       if (selector === "h1") {
         return element("Example pull request");
       }
-      if (selector === ".js-command-palette-pull-body .js-comment-body") {
-        return bodyElement;
-      }
       return null;
     },
     querySelectorAll(selector) {
-      return selector === ".js-comment-body"
+      if (selector === ".js-command-palette-pull-body .js-comment-body") {
+        return [bodyElement];
+      }
+
+      return selector.split(", ").includes(".js-comment-body")
         ? [bodyElement, commentElement]
         : [];
     }
@@ -126,12 +127,8 @@ test("uses the explicit Pull Request body container without promoting comments",
 
 test("does not duplicate a nested body through its comment-container ancestor", () => {
   const bodyElement = element("Visible issue body");
-  const bodyContainer = {
-    ...element("Visible issue body"),
-    contains(candidate) {
-      return candidate === bodyElement;
-    }
-  };
+  const bodyContainer = element("Visible issue body");
+  bodyElement.parentElement = bodyContainer;
   const commentElement = element("Visible issue comment");
   const document = {
     title: "Nested Issue body · GitHub",
@@ -143,13 +140,14 @@ test("does not duplicate a nested body through its comment-container ancestor", 
       if (selector === "h1") {
         return element("Nested Issue body");
       }
-      if (selector === '#issue-body-viewer [data-testid="markdown-body"]') {
-        return bodyElement;
-      }
       return null;
     },
     querySelectorAll(selector) {
-      return selector === ".js-comment-body"
+      if (selector === '#issue-body-viewer [data-testid="markdown-body"]') {
+        return [bodyElement];
+      }
+
+      return selector.split(", ").includes(".js-comment-body")
         ? [bodyContainer, commentElement]
         : [];
     }
@@ -206,13 +204,14 @@ test("does not fall back to hidden textContent for body or comments", () => {
       if (selector === "h1") {
         return element("Visible heading");
       }
-      if (selector === ".js-issue-body") {
-        return hiddenBody;
-      }
       return null;
     },
     querySelectorAll(selector) {
-      return selector === ".js-comment-body" ? [hiddenBody, hiddenComment] : [];
+      if (selector === ".js-issue-body") {
+        return [hiddenBody];
+      }
+
+      return selector.split(", ").includes(".js-comment-body") ? [hiddenBody, hiddenComment] : [];
     }
   };
 
@@ -239,13 +238,14 @@ test("does not promote the first visible comment to a missing body preview", () 
       if (selector === "h1") {
         return element("Visible heading");
       }
-      if (selector === ".js-issue-body") {
-        return hiddenBody;
-      }
       return null;
     },
     querySelectorAll(selector) {
-      return selector === ".js-comment-body"
+      if (selector === ".js-issue-body") {
+        return [hiddenBody];
+      }
+
+      return selector.split(", ").includes(".js-comment-body")
         ? [hiddenBody, visibleComment]
         : [];
     }
@@ -307,13 +307,14 @@ test("falls back to computed style and geometry when checkVisibility is unavaila
       if (selector === "h1") {
         return visibleComment;
       }
-      if (selector === ".js-issue-body") {
-        return hiddenBody;
-      }
       return null;
     },
     querySelectorAll(selector) {
-      return selector === ".js-comment-body"
+      if (selector === ".js-issue-body") {
+        return [hiddenBody];
+      }
+
+      return selector.split(", ").includes(".js-comment-body")
         ? [hiddenBody, visibleComment]
         : [];
     }

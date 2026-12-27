@@ -257,3 +257,30 @@ test("keeps the default Copy label when clipboard writing fails", async () => {
     }
   });
 });
+
+for (const [label, actualUrl] of [
+  ["a different conversation", "https://github.com/octo-org/other-example/pull/456"],
+  ["an unsupported page", ""]
+]) {
+  test(`fails closed when the tab navigates to ${label} during extraction`, async () => {
+    const elements = await renderPopup({
+      url: "https://github.com/octo-org/example/issues/123",
+      async executeScript() {
+        return [{ result: {
+          title: "A different document",
+          heading: "Different heading",
+          url: actualUrl,
+          visibleContentStatus: actualUrl ? "available" : "not_applicable",
+          visibleContentPreview: actualUrl ? "Text from another conversation" : "",
+          visibleCommentsStatus: actualUrl ? "unavailable" : "not_applicable",
+          visibleComments: []
+        } }];
+      }
+    });
+
+    assert.equal(elements.get("#status").textContent, "Page content extraction failed.");
+    assert.equal(elements.get("#markdown-preview").value, "");
+    assert.equal(elements.get("#copy").disabled, true);
+    assert.equal(elements.get("#download").disabled, true);
+  });
+}
