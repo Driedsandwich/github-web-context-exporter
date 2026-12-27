@@ -16,7 +16,7 @@ a complete GitHub conversation exporter.
 
 - recognizes GitHub Issue pages
 - recognizes GitHub Pull Request conversation pages
-- extracts the page title, canonical source URL without query/fragment data, a body preview (up to the first 280 characters), and snippets of up to 5 visible comments (up to the first 320 characters each)
+- extracts the page title, canonical source URL without query/fragment data, a body preview (up to the first 280 characters), and snippets of up to 5 visible comments (up to the first 320 characters each); line breaks and repeated spaces are collapsed first, and lengths are counted in UTF-16 code units, so most emoji count as two or more
 - creates a Markdown preview with the title, explicit limitations, and a review-before-sharing warning
 - keeps the title inside a Markdown-inert fenced block and body/comment previews inside fenced code blocks nested in an explicit untrusted-content blockquote boundary
 - copies the Markdown to the clipboard
