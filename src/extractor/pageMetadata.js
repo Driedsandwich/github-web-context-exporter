@@ -86,6 +86,7 @@ export function extractVisiblePageMetadata() {
     const bodyElements = new Set(bodySelectors.flatMap((selector) => [
       ...document.querySelectorAll(selector)
     ]));
+    const visibleBodyElements = new Set();
     const visibleBodyAncestors = new Set();
 
     for (const bodyElement of bodyElements) {
@@ -94,6 +95,8 @@ export function extractVisiblePageMetadata() {
       if (!text) {
         continue;
       }
+
+      visibleBodyElements.add(bodyElement);
 
       if (!visibleContentPreview) {
         visibleContentPreview = truncatePreview(text, 280);
@@ -111,9 +114,11 @@ export function extractVisiblePageMetadata() {
 
     visibleContentStatus = visibleContentPreview ? "available" : "unavailable";
 
+    // Keep possible body descendants out of the comments when the body is unavailable.
+    const bodyElementsToExclude = visibleContentPreview ? visibleBodyElements : bodyElements;
     const isWithinBody = (element) => {
       for (let current = element; current; current = current.parentElement) {
-        if (bodyElements.has(current)) {
+        if (bodyElementsToExclude.has(current)) {
           return true;
         }
       }
@@ -128,10 +133,15 @@ export function extractVisiblePageMetadata() {
     const capturedCommentElements = [];
 
     for (const element of document.querySelectorAll(commentSelectors.join(", "))) {
+      const container = element.closest?.(".react-issue-comment");
+
       if (
         visibleBodyAncestors.has(element)
         || isWithinBody(element)
-        || capturedCommentElements.some((captured) => captured.contains?.(element))
+        || capturedCommentElements.some((captured) => (
+          captured.element.contains?.(element)
+          && (!container || !captured.container || captured.container === container)
+        ))
       ) {
         continue;
       }
@@ -139,7 +149,7 @@ export function extractVisiblePageMetadata() {
       const text = readVisibleText(element);
 
       if (text) {
-        capturedCommentElements.push(element);
+        capturedCommentElements.push({ element, container });
         visibleComments.push(truncatePreview(text, 320));
 
         if (visibleComments.length === 5) {

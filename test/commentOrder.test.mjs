@@ -70,3 +70,33 @@ test("counts a nested selector match only once and leaves room for later comment
     "First comment", "Second", "Third", "Fourth", "Fifth"
   ]);
 });
+
+test("keeps a nested comment with its own React comment container", () => {
+  const commentSelector = '.react-issue-comment [data-testid="markdown-body"]';
+  const outerContainer = {};
+  const innerContainer = {};
+  const outerPreview = "主".repeat(320);
+  const innerComment = {
+    innerText: "Separate visible reply",
+    checkVisibility: () => true,
+    closest: (selector) => selector === ".react-issue-comment" ? innerContainer : null
+  };
+  const outerComment = {
+    innerText: `${outerPreview}\n${innerComment.innerText}`,
+    checkVisibility: () => true,
+    closest: (selector) => selector === ".react-issue-comment" ? outerContainer : null,
+    contains: (element) => element === innerComment
+  };
+  const document = {
+    title: "Synthetic nested React comments",
+    location: { pathname: "/octo-org/example/issues/123" },
+    querySelector: () => null,
+    querySelectorAll(selector) {
+      return selector.split(", ").includes(commentSelector) ? [outerComment, innerComment] : [];
+    }
+  };
+
+  const metadata = vm.runInNewContext(`(${extractVisiblePageMetadata.toString()})()`, { document });
+
+  assert.deepEqual(Array.from(metadata.visibleComments), [outerPreview, "Separate visible reply"]);
+});

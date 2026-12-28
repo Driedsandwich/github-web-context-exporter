@@ -26,6 +26,8 @@ All notable product changes will be recorded in this file.
   metadata extraction.
 - Skip hidden or empty body matches, use document order for visible comment
   snippets, and omit a UTF-16 surrogate pair when it crosses a preview limit.
+- Preserve visible comments inside boxless body matches when the visible body is
+  elsewhere, and preserve nested comments with distinct comment containers.
 
 This entry describes the source preview. It is not a release, tag, package, or
 Chrome Web Store publication record.
