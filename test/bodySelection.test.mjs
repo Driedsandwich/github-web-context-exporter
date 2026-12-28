@@ -89,3 +89,42 @@ test("keeps a visible comment that contains hidden or empty body matches", () =>
   assert.equal(metadata.visibleContentPreview, "Current body");
   assert.deepEqual(Array.from(metadata.visibleComments), ["Visible comment"]);
 });
+
+test("keeps a rendered comment inside a boxless body match when the visible body is elsewhere", () => {
+  let bodyVisible = true;
+  const body = { innerText: "Actual body", checkVisibility: () => bodyVisible };
+  const wrapper = { checkVisibility: () => false };
+  const comment = {
+    innerText: "One rendered comment",
+    checkVisibility: () => true,
+    parentElement: wrapper
+  };
+  const document = {
+    title: "Synthetic issue with a display: contents wrapper",
+    location: { pathname: "/octo-org/example/issues/123" },
+    querySelector(selector) {
+      return selector === bodySelector ? body : null;
+    },
+    querySelectorAll(selector) {
+      if (selector === bodySelector) {
+        return [body];
+      }
+      if (selector === ".js-issue-body") {
+        return [wrapper];
+      }
+      return selector.split(", ").includes(".js-comment-body") ? [comment] : [];
+    }
+  };
+
+  const metadata = vm.runInNewContext(`(${extractVisiblePageMetadata.toString()})()`, { document });
+
+  assert.equal(metadata.visibleContentPreview, "Actual body");
+  assert.equal(metadata.visibleCommentsStatus, "available");
+  assert.deepEqual(Array.from(metadata.visibleComments), ["One rendered comment"]);
+
+  bodyVisible = false;
+  const withoutBody = vm.runInNewContext(`(${extractVisiblePageMetadata.toString()})()`, { document });
+
+  assert.equal(withoutBody.visibleContentStatus, "unavailable");
+  assert.equal(withoutBody.visibleCommentsStatus, "unavailable");
+});
