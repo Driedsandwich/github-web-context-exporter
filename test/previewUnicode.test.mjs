@@ -42,3 +42,27 @@ for (const [label, bodyLength, commentLength, suffix] of [
     assert.equal(saved.includes("�"), false, "UTF-8 output should not contain replacement characters");
   });
 }
+
+test("does not copy a partial joined emoji or decomposed letter", async () => {
+  const body = "界".repeat(275);
+  const first = "縁".repeat(319);
+  const exact = "x".repeat(318) + "e\u0301";
+  const metadata = createMetadata(body + "👩🏽‍🚀 end", first + "e\u0301 end");
+  const exactMetadata = createMetadata(body, exact + " end");
+  const page = classifyGitHubUrl(url);
+  const markdown = formatVisibleContextMarkdown({ page, metadata });
+  const saved = await new Blob([markdown]).text();
+
+  assert.ok(saved.includes(`> ${body}\n`));
+  assert.ok(saved.includes(`> ${first}\n`));
+  assert.deepEqual(Array.from(exactMetadata.visibleComments), [exact]);
+});
+
+test("skips a preview slot when no complete character fits", () => {
+  const cluster = "e" + "\u0301".repeat(320);
+  const metadata = createMetadata(cluster, cluster);
+
+  assert.equal(metadata.visibleContentStatus, "unavailable");
+  assert.equal(metadata.visibleCommentsStatus, "unavailable");
+  assert.deepEqual(Array.from(metadata.visibleComments), []);
+});
